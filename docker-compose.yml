@@ -1,0 +1,33 @@
+services:
+  pdf-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pdf-engine
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - API_KEYS=${API_KEYS:-}
+      - MAX_CONCURRENCY=${MAX_CONCURRENCY:-5}
+      - RATE_LIMIT_WINDOW_MS=${RATE_LIMIT_WINDOW_MS:-60000}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-100}
+      - DEFAULT_PAGE_FORMAT=${DEFAULT_PAGE_FORMAT:-A4}
+      - DEFAULT_ORIENTATION=${DEFAULT_ORIENTATION:-portrait}
+      - DEFAULT_MARGIN=${DEFAULT_MARGIN:-0}
+      - DEFAULT_DELAY=${DEFAULT_DELAY:-0}
+    # Increase shared memory for Chromium
+    shm_size: '1gb'
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
